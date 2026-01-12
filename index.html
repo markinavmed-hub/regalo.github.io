@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un regalo para ti 🎁</title>
+
+<style>
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #2a2a40, #0f0f1a);
+    font-family: 'Segoe UI', sans-serif;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.screen {
+    text-align: center;
+    transition: opacity 0.6s ease;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+p {
+    font-size: clamp(1rem, 4vw, 1.3rem);
+}
+
+h2 {
+    font-size: clamp(1.5rem, 5vw, 2.4rem);
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    margin-top: 20px;
+}
+
+button {
+    padding: 14px 32px;
+    font-size: clamp(1rem, 4vw, 1.2rem);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #ff5fa2;
+    color: white;
+    transition: transform 0.25s ease, opacity 0.3s ease;
+}
+
+button:hover {
+    background: #ff3c8f;
+}
+
+.no-btn {
+    background: #555;
+}
+
+.no-btn.shrink {
+    transform: scale(0);
+    opacity: 0;
+}
+
+.gift {
+    font-size: 90px;
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+}
+
+.fall {
+    animation: fall 1.8s ease-out forwards;
+}
+
+@keyframes fall {
+    80% { top: 55%; }
+    100% { top: 60%; transform: translateX(-50%) scale(1.2); }
+}
+
+.explode {
+    animation: explode 0.4s ease forwards;
+}
+
+@keyframes explode {
+    to {
+        transform: translateX(-50%) scale(1.8);
+        opacity: 0;
+    }
+}
+
+.confetti {
+    position: absolute;
+    animation: confetti 2.2s linear forwards;
+    pointer-events: none;
+}
+
+@keyframes confetti {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(380px) rotate(360deg); opacity: 0; }
+}
+
+.video-container {
+    display: none;
+    text-align: center;
+}
+
+video {
+    width: 92vw;
+    max-width: 900px;
+    max-height: 80vh;
+    border-radius: 18px;
+    margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    .gift {
+        font-size: 80px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Audios -->
+<audio id="music" src="music.mp3" loop></audio>
+<audio id="pop" src="pop.mp3"></audio>
+
+<!-- Pantalla inicial -->
+<div class="screen" id="screen">
+    <h1 id="text">Has recibido un regalo 🎁</h1>
+    <p>¿Quieres abrirlo?</p>
+
+    <div class="buttons">
+        <button id="yesBtn" onclick="nextStep()">Sí</button>
+        <button id="noBtn" class="no-btn" onclick="nope()">No</button>
+    </div>
+</div>
+
+<!-- Regalo -->
+<div class="gift" id="gift">🎁</div>
+
+<!-- Video -->
+<div class="video-container" id="videoBox">
+    <h2>Feliz cumpleaños bro 🎂</h2>
+    <video id="video" controls>
+        <source src="video.mp4" type="video/mp4">
+        Tu navegador no soporta video.
+    </video>
+</div>
+
+<script>
+let clicks = 0;
+
+const texts = [
+    "¿Seguro que quieres abrirlo?",
+    "Piénsalo bien…",
+    "Talvez este vacio 👀",
+    "No todos llegan hasta aquí",
+    "Aún puedes echarte para atrás",
+    "Ok, ya no",
+    "Espero que no te vayas antes del regalo :c",
+    "Esto ya debe ser dificil",
+    "Entonces si lo quieres eh",
+    "Cada click te acerca más",
+    "Talvez si te lo de...",
+    "Ya casi",
+    "Muy muy cerca",
+    "Última advertencia",
+    "Bien, te lo mereces"
+];
+
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const music = document.getElementById("music");
+const pop = document.getElementById("pop");
+
+music.volume = 0;
+
+function fadeInMusic() {
+    music.play();
+    let v = 0;
+    const fade = setInterval(() => {
+        if (v < 0.15) {
+            v += 0.01;
+            music.volume = v;
+        } else clearInterval(fade);
+    }, 100);
+}
+
+function fadeOutMusic() {
+    let v = music.volume;
+    const fade = setInterval(() => {
+        if (v > 0) {
+            v -= 0.01;
+            music.volume = v;
+        } else {
+            music.pause();
+            clearInterval(fade);
+        }
+    }, 80);
+}
+
+function nextStep() {
+    if (music.paused) fadeInMusic();
+
+    const isMobile = window.innerWidth < 768;
+    const moveX = isMobile ? 30 : 80;
+    const moveY = isMobile ? 20 : 50;
+
+    yesBtn.style.transform =
+        `translate(${Math.random()*moveX - moveX/2}px, ${Math.random()*moveY - moveY/2}px)`;
+
+    document.getElementById("text").innerText = texts[clicks];
+    clicks++;
+
+    if (clicks === texts.length) {
+        yesBtn.style.transform = "translate(0,0)";
+    }
+
+    if (clicks > texts.length) startGift();
+}
+
+function nope() {
+    noBtn.classList.add("shrink");
+}
+
+function startGift() {
+    document.getElementById("screen").style.opacity = 0;
+
+    setTimeout(() => {
+        document.getElementById("screen").style.display = "none";
+
+        const gift = document.getElementById("gift");
+        gift.style.display = "block";
+        gift.classList.add("fall");
+
+        setTimeout(() => {
+            gift.classList.add("explode");
+            pop.play();
+            confettiBoom();
+            setTimeout(showVideo, 700);
+        }, 1900);
+    }, 600);
+}
+
+function confettiBoom() {
+    const emojis = ["🎉","🎊","✨","🪩"];
+    for (let i = 0; i < 90; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+        c.style.left = Math.random() * window.innerWidth + "px";
+        c.style.top = "60%";
+        c.style.fontSize = (14 + Math.random()*22) + "px";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2300);
+    }
+}
+
+function showVideo() {
+    fadeOutMusic();
+    document.getElementById("videoBox").style.display = "block";
+    document.getElementById("video").play();
+}
+</script>
+
+</body>
+</html>
+
+
